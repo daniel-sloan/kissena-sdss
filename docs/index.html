@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kissena Resilient Acquisitions SDSS</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root { --gb: #1b9e77; --housing: #d95f02; --lower: #7570b3; --higher: #e7298a; --nuis: #9ecae1; --deep: #3182bd; }
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; background: #f6f7f9; font-size: 0.9rem; }
+  header { background: #1f2d3d; color: #fff; padding: 0.5rem 1rem; }
+  header h1 { font-size: 1.05rem; margin: 0; font-weight: 600; }
+  header .sub { font-size: 0.8rem; color: #c8d1dc; }
+  .controls { background: #fff; border-bottom: 1px solid #dde1e6; padding: 0.5rem 1rem; }
+  .controls .label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: .04em; color: #6c757d; margin-bottom: 2px; }
+  .controls .btn { font-size: 0.8rem; padding: 0.2rem 0.55rem; }
+  main { flex: 1; min-height: 0; display: flex; }
+  #map { flex: 1 1 58%; min-width: 0; }
+  #panel { flex: 1 1 42%; max-width: 640px; overflow-y: auto; padding: 0.75rem; border-left: 1px solid #dde1e6; }
+  .note { font-size: 0.8rem; color: #495057; margin-bottom: 0.5rem; }
+  .card { margin-bottom: 0.6rem; border-color: #dde1e6; }
+  .card-header { background: #fff; display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.75rem; }
+  .card-header .name { font-weight: 600; flex: 1; }
+  .fullname { font-weight: 400; font-size: 0.75rem; color: #6c757d; }
+  .score { font-size: 1.35rem; font-weight: 700; min-width: 2.6rem; text-align: right; }
+  .scorebar { height: 6px; background: #e9ecef; }
+  .scorebar > div { height: 100%; background: #2c7fb8; }
+  table.metrics { width: 100%; margin: 0; font-size: 0.82rem; }
+  table.metrics td { padding: 2px 0; vertical-align: top; }
+  table.metrics td.dir { width: 1.2rem; color: #6c757d; }
+  table.metrics td.val { text-align: right; white-space: nowrap; padding-left: 0.5rem; font-variant-numeric: tabular-nums; }
+  .gross { color: #6c757d; font-size: 0.75rem; }
+  .card .btn-sm { font-size: 0.75rem; padding: 0.1rem 0.45rem; }
+  .weights { background: #f8f9fa; border-top: 1px solid #e9ecef; padding: 0.5rem 0.75rem; font-size: 0.78rem; }
+  .weights input[type=range] { width: 100%; }
+  .badge-custom { background: #fff3cd; color: #664d03; }
+  #compare { display: none; }
+  .legend { background: #fff; padding: 6px 8px; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.25); font-size: 0.75rem; line-height: 1.4; }
+  .legend i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; vertical-align: -1px; border: 1px solid #555; }
+  #status { position: absolute; top: 4.5rem; left: 50%; transform: translateX(-50%); z-index: 2000; display: none; }
+  @media (max-width: 900px) { main { flex-direction: column; } #map { min-height: 50vh; } #panel { max-width: none; border-left: 0; } }
+</style>
+</head>
+<body>
+<header class="d-flex align-items-center gap-3">
+  <div class="flex-grow-1">
+    <h1>Kissena Park Resilient Acquisitions: negotiation explorer</h1>
+    <div class="sub">Hypothetical voluntary flood buyouts, Flushing, Queens. No scenario is optimal: each card shows how a scenario looks to one stakeholder.</div>
+  </div>
+  <span id="modeBadge" class="badge bg-secondary"></span>
+</header>
+
+<div class="controls d-flex flex-wrap align-items-end gap-3">
+  <div><div class="label">Offer</div><div class="btn-group" id="ctlOffer"></div></div>
+  <div><div class="label">Acquired land used for replacement housing</div><div class="btn-group" id="ctlLand"></div></div>
+  <div><div class="label">Storm</div><div class="btn-group" id="ctlStorm"></div></div>
+  <div class="ms-auto d-flex gap-2">
+    <button class="btn btn-outline-dark btn-sm" id="btnPin">Pin this scenario</button>
+    <button class="btn btn-outline-secondary btn-sm" id="btnUnpin" style="display:none">Unpin</button>
+  </div>
+</div>
+
+<div id="status" class="alert py-1 px-3"></div>
+
+<main>
+  <div id="map"></div>
+  <div id="panel">
+    <div id="compare" class="card">
+      <div class="card-header"><span class="name">Comparison</span><span class="small text-muted" id="cmpLabels"></span></div>
+      <div class="card-body py-2">
+        <div id="cmpWarn" class="alert alert-warning py-1 px-2 small" style="display:none">The two scenarios use different storms. Scores compare scenarios within one storm, so they are on different scales.</div>
+        <canvas id="cmpChart" height="170"></canvas>
+        <table class="table table-sm small mt-2 mb-1" id="cmpTable"></table>
+        <details class="small"><summary>Metric values side by side</summary><table class="table table-sm small mt-1 mb-0" id="cmpMetrics"></table></details>
+      </div>
+    </div>
+    <div class="note" id="scenarioLabel"></div>
+    <div class="note"><strong>Scores compare the 20 scenarios for the selected storm; 100 = each stakeholder's best.</strong> ↑ more is better, ↓ less is better, for that stakeholder.</div>
+    <div id="cards"></div>
+    <p class="small text-muted mt-2">Scenario outcomes are modeled: participation is a fixed random draw, renter households are tract-based estimates, and flooding comes from an overland-flow simulation without sewers (r.sim.water, 4 m grid). Flood changes on remaining lots count a depth change of 40% or more where the deeper state is at least 4 in.</p>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="scoring.js"></script>
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Mode: live (Flask API + PostGIS) or static (files in data/, scores in JavaScript)
+// ---------------------------------------------------------------------------
+const params = new URLSearchParams(location.search);
+const MODE = params.get("mode") === "live" ? "live"
+           : (params.get("mode") === "static" || location.hostname.endsWith("github.io") || location.protocol === "file:")
+             ? "static" : "live";
+document.getElementById("modeBadge").textContent =
+  MODE === "live" ? "LIVE: Flask API + PostGIS" : "STATIC: GitHub Pages (scores computed in the browser)";
+document.getElementById("modeBadge").className = "badge " + (MODE === "live" ? "bg-success" : "bg-info text-dark");
+
+async function getJSON(url, opts) {
+  const r = await fetch(url, opts);
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.error || `${url}: HTTP ${r.status}`);
+  return body;
+}
+let MODEL = null;                       // static mode only
+const api = {
+  async scenarios() {
+    if (MODE === "static") { MODEL = await getJSON("data/model.json"); return getJSON("data/scenarios.json"); }
+    return getJSON("api/v1/scenarios");
+  },
+  async evaluate(o, l, s, weights) {
+    if (MODE === "static") return KissenaScoring.evaluate(MODEL, META, o, l, s, weights);
+    return getJSON("api/v1/evaluate_scenario", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ offer_id: o, land_id: l, storm_id: s, weights }) });
+  },
+  map(o, l, s) {
+    return MODE === "static" ? getJSON(`data/maps/s${s}_o${o}_l${l}.json`)
+                             : getJSON(`api/v1/scenario_map?offer_id=${o}&land_id=${l}&storm_id=${s}`);
+  },
+  context(s) {
+    return MODE === "static" ? getJSON(`data/context_s${s}.json`) : getJSON(`api/v1/context_layers?storm_id=${s}`);
+  },
+};
+
+// ---------------------------------------------------------------------------
+// State
+// ---------------------------------------------------------------------------
+let META = null;
+const state = { offer: 4, land: 1, storm: 1, custom: {}, pinned: null };
+let requestSeq = 0;
+
+function status(msg, kind) {
+  const el = document.getElementById("status");
+  if (!msg) { el.style.display = "none"; return; }
+  el.className = `alert alert-${kind || "danger"} py-1 px-3`; el.textContent = msg; el.style.display = "block";
+}
+const offerLabel = id => META.offers.find(o => o.offer_id === id).label;
+const landLabel = id => META.lands.find(l => l.land_id === id).label;
+const stormLabel = id => META.storms.find(s => s.storm_id === id).name;
+const scenLabel = (o, l, s) => `${offerLabel(o)} · ${landLabel(l)}` + (s ? ` · ${stormLabel(s)} storm` : "");
+
+// ---------------------------------------------------------------------------
+// Number formatting per metric
+// ---------------------------------------------------------------------------
+const fmt = (x, d = 0) => x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmtHH = x => fmt(x, Math.abs(x - Math.round(x)) < 0.05 ? 0 : 1);
+const signed = (x, f) => (x > 0 ? "+" : x < 0 ? "−" : "") + f(Math.abs(x));
+function formatMetric(mid, m) {
+  const v = m.value;
+  switch (mid) {
+    case "acq_cost": return `$${fmt(v / 1e6, 1)}M`;
+    case "avg_payment": return `$${fmt(v / 1e6, 2)}M`;
+    case "green_blue_share": return `${fmt(100 * v)}%`;
+    case "green_blue_area": return `${fmt(v)} sq ft <span class="gross">(${fmt(v / 43560, 1)} ac)</span>`;
+    case "flood_depth_reduction": return `${signed(v, x => fmt(x))} m³`;
+    case "net_units": return `${signed(v, x => fmt(x))} units`;
+    case "units_replaced": return `${fmt(v)} units`;
+    case "hh_reduced_risk": case "renters_reduced_risk":
+      return `net ${signed(v, fmtHH)} <span class="gross">(${fmtHH(m.lower)} lower, ${fmtHH(m.higher)} higher)</span>`;
+    default: return fmtHH(v);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Controls
+// ---------------------------------------------------------------------------
+function buildControls() {
+  const groups = [
+    ["ctlOffer", META.offers.map(o => [o.offer_id, o.label]), "offer"],
+    ["ctlLand", META.lands.map(l => [l.land_id, l.label.replace(" replacement", "")]), "land"],
+    ["ctlStorm", META.storms.map(s => [s.storm_id, `${s.name} (${s.mm_per_hr} mm/hr)`]), "storm"],
+  ];
+  for (const [elId, opts, key] of groups) {
+    const el = document.getElementById(elId);
+    el.innerHTML = opts.map(([id, label]) =>
+      `<button type="button" class="btn btn-outline-primary" data-key="${key}" data-id="${id}">${label}</button>`).join("");
+    el.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      setScenario({ [key]: Number(b.dataset.id) });
+    });
+  }
+  document.getElementById("btnPin").onclick = () => { state.pinned = { offer: state.offer, land: state.land, storm: state.storm }; refresh(); };
+  document.getElementById("btnUnpin").onclick = () => { state.pinned = null; refresh(); };
+}
+function syncControls() {
+  document.querySelectorAll(".controls button[data-key]").forEach(b =>
+    b.classList.toggle("active", state[b.dataset.key] === Number(b.dataset.id)));
+  document.getElementById("btnUnpin").style.display = state.pinned ? "" : "none";
+}
+function setScenario(patch) {
+  const stormChanged = patch.storm && patch.storm !== state.storm;
+  Object.assign(state, patch);
+  if (stormChanged) loadContext(state.storm);
+  refresh({ map: true });
+}
+
+// ---------------------------------------------------------------------------
+// Weights: per-card custom weights, always normalized to sum to 1.000
+// ---------------------------------------------------------------------------
+function normalize(ids, raw) {
+  let total = ids.reduce((s, k) => s + raw[k], 0);
+  if (total <= 0) { ids.forEach(k => raw[k] = 1); total = ids.length; }
+  const w = {};
+  ids.forEach((k, i) => { w[k] = i < ids.length - 1 ? Math.round(raw[k] / total * 1e4) / 1e4 : 0; });
+  w[ids[ids.length - 1]] = Math.round((1 - ids.slice(0, -1).reduce((s, k) => s + w[k], 0)) * 1e4) / 1e4;
+  return w;
+}
+function weightsUI(card, cur) {
+  const ids = card.metrics.map(m => m.metric_id);
+  const name = id => META.metricById[id].name;
+  if (ids.length === 2) {
+    return `<div class="d-flex justify-content-between"><span>${name(ids[0])}</span><span>${name(ids[1])}</span></div>
+      <input type="range" min="0" max="100" step="1" value="${Math.round(cur[ids[0]] * 100)}" data-split="${card.profile_id}">
+      <div class="d-flex justify-content-between"><strong data-w="${ids[0]}">${fmt(cur[ids[0]] * 100)}%</strong><strong data-w="${ids[1]}">${fmt(cur[ids[1]] * 100)}%</strong></div>`;
+  }
+  return ids.map(id => `<div class="d-flex justify-content-between"><span>${name(id)}</span><strong data-w="${id}">${fmt(cur[id] * 100)}%</strong></div>
+      <input type="range" min="0" max="100" step="1" value="${Math.round(cur[id] * 100)}" data-raw="${id}" data-card="${card.profile_id}">`).join("");
+}
+function readWeights(cardEl, card) {
+  const ids = card.metrics.map(m => m.metric_id);
+  const split = cardEl.querySelector("[data-split]");
+  let w;
+  if (split) { const a = Number(split.value) / 100; w = { [ids[0]]: a, [ids[1]]: Math.round((1 - a) * 1e4) / 1e4 }; }
+  else { const raw = {}; cardEl.querySelectorAll("[data-raw]").forEach(s => raw[s.dataset.raw] = Number(s.value)); w = normalize(ids, raw); }
+  const sum = ids.reduce((s, k) => s + w[k], 0);
+  if (Math.abs(sum - 1) > 0.001) throw new Error(`weights sum to ${sum.toFixed(3)}`);   // client-side check (guide Phase 5)
+  ids.forEach(k => { const el = cardEl.querySelector(`[data-w="${k}"]`); if (el) el.textContent = `${fmt(w[k] * 100)}%`; });
+  cardEl.querySelector(".wsum").textContent = `Sum: ${sum.toFixed(3)} ✓`;
+  return w;
+}
+
+// ---------------------------------------------------------------------------
+// Cards: built once, then updated in place (so a slider being dragged survives)
+// ---------------------------------------------------------------------------
+const cardEls = {};
+function buildCards() {
+  const wrap = document.getElementById("cards");
+  for (const card of META.stakeholders) {
+    const rows = card.metrics.map(m => `<tr>
+        <td class="dir" title="${m.direction === 1 ? "More is better" : "Less is better"} for ${card.name}">${m.direction === 1 ? "↑" : "↓"}</td>
+        <td>${META.metricById[m.metric_id].name}${m.tier === "P" ? "" : ' <span class="gross">(secondary)</span>'}</td>
+        <td class="val" data-val="${m.metric_id}"></td></tr>`).join("");
+    const el = document.createElement("div");
+    el.className = "card";
+    el.innerHTML = `
+      <div class="card-header">
+        <span class="name">${card.name}${card.full_name ? `<div class="fullname">${card.full_name}</div>` : ""}</span>
+        <span class="badge badge-custom" data-custom style="display:none">custom weights</span>
+        <span class="badge bg-success" data-pref style="display:none">preferred</span>
+        <span class="score" data-score></span>
+      </div>
+      <div class="scorebar"><div data-bar></div></div>
+      <div class="card-body py-2">
+        <table class="metrics">${rows}</table>
+        <div class="mt-2 small"><span class="text-muted" data-preflabel></span><br><span data-prefbtns></span></div>
+        <button class="btn btn-link btn-sm p-0" data-toggle-w>Adjust weights</button>
+      </div>
+      <div class="weights" style="display:none">
+        <div data-wui></div>
+        <div class="d-flex justify-content-between align-items-center mt-1">
+          <span class="wsum text-muted">Sum: 1.000 ✓</span>
+          <button class="btn btn-outline-secondary btn-sm" data-reset>Reset to defaults</button>
+        </div>
+      </div>`;
+    const defaults = Object.fromEntries(card.metrics.map(m => [m.metric_id, m.default_weight]));
+    const setSliders = w => {
+      el.querySelector("[data-wui]").innerHTML = weightsUI(card, w);
+      let timer = null;
+      el.querySelectorAll("input[type=range]").forEach(sl => sl.addEventListener("input", () => {
+        try { state.custom[card.profile_id] = readWeights(el, card); } catch (e) { status(e.message); return; }
+        clearTimeout(timer); timer = setTimeout(() => refresh(), 120);
+      }));
+    };
+    setSliders(defaults);
+    el.querySelector("[data-toggle-w]").onclick = () => {
+      const box = el.querySelector(".weights"), open = box.style.display === "none";
+      box.style.display = open ? "block" : "none";
+      el.querySelector("[data-toggle-w]").textContent = open ? "Hide weights" : "Adjust weights";
+    };
+    el.querySelector("[data-reset]").onclick = () => {
+      delete state.custom[card.profile_id]; setSliders(defaults);
+      el.querySelector(".wsum").textContent = "Sum: 1.000 ✓"; refresh();
+    };
+    el.querySelector("[data-prefbtns]").addEventListener("click", e => {
+      const b = e.target.closest("[data-go]"); if (!b) return;
+      const [o, l] = b.dataset.go.split(",").map(Number); setScenario({ offer: o, land: l });
+    });
+    cardEls[card.profile_id] = el;
+    wrap.appendChild(el);
+  }
+}
+function updateCards(res) {
+  for (const c of res.stakeholders) {
+    const el = cardEls[c.profile_id];
+    el.querySelector("[data-score]").textContent = Math.round(c.score);
+    el.querySelector("[data-bar]").style.width = `${c.score}%`;
+    el.querySelector("[data-custom]").style.display = c.custom_weights ? "" : "none";
+    el.querySelector("[data-pref]").style.display = c.is_preferred ? "" : "none";
+    el.querySelectorAll("[data-val]").forEach(td => td.innerHTML = formatMetric(td.dataset.val, res.metrics[td.dataset.val]));
+    el.querySelector("[data-preflabel]").textContent = c.preferred.length > 1 ? `Preferred scenarios (${c.preferred.length}, tied):` : "Preferred scenario:";
+    el.querySelector("[data-prefbtns]").innerHTML = c.preferred.map(p =>
+      `<button class="btn btn-outline-secondary btn-sm me-1 mb-1${p.offer_id === res.scenario.offer_id && p.land_id === res.scenario.land_id ? " active" : ""}"
+        data-go="${p.offer_id},${p.land_id}">${scenLabel(p.offer_id, p.land_id)}</button>`).join("");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Comparison (pinned vs current; same weights for both)
+// ---------------------------------------------------------------------------
+let chart = null;
+function renderCompare(cur, pin) {
+  const box = document.getElementById("compare");
+  if (!pin) { box.style.display = "none"; return; }
+  box.style.display = "block";
+  document.getElementById("cmpLabels").textContent = "";
+  document.getElementById("cmpWarn").style.display = pin.scenario.storm_id !== cur.scenario.storm_id ? "block" : "none";
+  const pl = scenLabel(pin.scenario.offer_id, pin.scenario.land_id, pin.scenario.storm_id);
+  const cl = scenLabel(cur.scenario.offer_id, cur.scenario.land_id, cur.scenario.storm_id);
+  const names = cur.stakeholders.map(c => c.name);
+  const data = { labels: names, datasets: [
+    { label: `Pinned: ${pl}`, data: pin.stakeholders.map(c => c.score), backgroundColor: "#adb5bd" },
+    { label: `Current: ${cl}`, data: cur.stakeholders.map(c => c.score), backgroundColor: "#2c7fb8" } ] };
+  if (chart) { chart.data = data; chart.update(); }
+  else chart = new Chart(document.getElementById("cmpChart"), { type: "bar", data,
+    options: { animation: false, scales: { y: { min: 0, max: 100, title: { display: true, text: "Score (0–100)" } } },
+               plugins: { legend: { labels: { boxWidth: 12, font: { size: 11 } } } } } });
+  document.getElementById("cmpTable").innerHTML =
+    `<tr><th>Stakeholder</th><th class="text-end">Pinned</th><th class="text-end">Current</th><th class="text-end">Change</th></tr>` +
+    cur.stakeholders.map((c, i) => { const p = pin.stakeholders[i].score, d = Math.round(c.score) - Math.round(p);
+      return `<tr><td>${c.name}</td><td class="text-end">${Math.round(p)}</td><td class="text-end">${Math.round(c.score)}</td>
+              <td class="text-end">${d > 0 ? "+" : ""}${d}</td></tr>`; }).join("");
+  document.getElementById("cmpMetrics").innerHTML =
+    `<tr><th>Metric</th><th class="text-end">Pinned</th><th class="text-end">Current</th></tr>` +
+    META.metrics.map(m => `<tr><td>${m.name}</td><td class="text-end">${formatMetric(m.metric_id, pin.metrics[m.metric_id])}</td>
+      <td class="text-end">${formatMetric(m.metric_id, cur.metrics[m.metric_id])}</td></tr>`).join("");
+}
+
+// ---------------------------------------------------------------------------
+// Map
+// ---------------------------------------------------------------------------
+const map = L.map("map", { preferCanvas: true, maxZoom: 20 }).setView([40.745, -73.81], 14);
+const esri = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+  { attribution: "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ", maxNativeZoom: 16, maxZoom: 20 }).addTo(map);
+const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  { attribution: "&copy; OpenStreetMap contributors", maxNativeZoom: 19, maxZoom: 20 });
+const depLayer = L.geoJSON(null, { style: f => ({ color: f.properties.category.startsWith("Deep") ? "#3182bd" : "#9ecae1",
+  weight: 0, fillOpacity: f.properties.category.startsWith("Deep") ? 0.45 : 0.4 }) }).addTo(map);
+const programLayer = L.geoJSON(null, { style: { color: "#343a40", weight: 2, dashArray: "6 4", fill: false }, interactive: false }).addTo(map);
+const acquiredLayer = L.geoJSON(null, {
+  style: f => ({ color: "#333", weight: 0.6, fillOpacity: 0.85, fillColor: f.properties.end_use === "housing" ? "#d95f02" : "#1b9e77" }),
+  onEachFeature: (f, l) => l.bindTooltip(`BBL ${f.properties.unit_id}<br>Acquired: ${f.properties.end_use === "housing" ? "replacement housing" : "green/blue infrastructure"}`),
+}).addTo(map);
+const changeLayer = L.geoJSON(null, {
+  style: f => ({ color: f.properties.depth_change === "lower" ? "#7570b3" : "#e7298a", weight: 2, fillOpacity: 0.25,
+                 fillColor: f.properties.depth_change === "lower" ? "#7570b3" : "#e7298a" }),
+  onEachFeature: (f, l) => l.bindTooltip(`BBL ${f.properties.unit_id}<br>Simulated flooding ${f.properties.depth_change} (≥ 40% change)`),
+}).addTo(map);
+L.control.layers({ "Esri Light Gray": esri, "OpenStreetMap": osm }, {
+  "DEP flood map (selected storm)": depLayer, "Program area (1.5 km)": programLayer,
+  "Acquired lots": acquiredLayer, "Remaining lots: flooding changed": changeLayer }, { collapsed: true }).addTo(map);
+const legend = L.control({ position: "bottomright" });
+legend.onAdd = () => { const d = L.DomUtil.create("div", "legend"); d.innerHTML =
+  `<strong>Acquired lots</strong><br><i style="background:#1b9e77"></i>Green/blue infrastructure<br><i style="background:#d95f02"></i>Replacement housing<br>
+   <strong>Remaining lots</strong><br><i style="background:#7570b3;border-color:#7570b3"></i>Simulated flooding lower<br><i style="background:#e7298a;border-color:#e7298a"></i>Simulated flooding higher<br>
+   <strong>DEP stormwater flood map</strong><br><i style="background:#9ecae1"></i>Nuisance<br><i style="background:#3182bd"></i>Deep and contiguous<br>
+   <i style="background:none;border:2px dashed #343a40"></i>Program area`; return d; };
+legend.addTo(map);
+
+let fitted = false;
+async function loadContext(storm) {
+  try {
+    const gj = await api.context(storm);
+    depLayer.clearLayers(); programLayer.clearLayers();
+    depLayer.addData(gj.features.filter(f => f.properties.layer === "dep_flood"));
+    programLayer.addData(gj.features.filter(f => f.properties.layer === "program_area"));
+    if (!fitted && programLayer.getLayers().length) { map.fitBounds(programLayer.getBounds(), { padding: [10, 10] }); fitted = true; }
+  } catch (e) { status(`Context layers: ${e.message}`); }
+}
+async function loadMap() {
+  const gj = await api.map(state.offer, state.land, state.storm);
+  acquiredLayer.clearLayers(); changeLayer.clearLayers();
+  acquiredLayer.addData(gj.features.filter(f => f.properties.layer === "acquired"));
+  changeLayer.addData(gj.features.filter(f => f.properties.layer === "depth_change"));
+}
+
+// ---------------------------------------------------------------------------
+// Refresh
+// ---------------------------------------------------------------------------
+async function refresh(opts = {}) {
+  const seq = ++requestSeq;
+  syncControls();
+  try {
+    const w = Object.keys(state.custom).length ? state.custom : undefined;
+    const jobs = [api.evaluate(state.offer, state.land, state.storm, w)];
+    if (state.pinned) jobs.push(api.evaluate(state.pinned.offer, state.pinned.land, state.pinned.storm, w));
+    if (opts.map) jobs.push(loadMap());
+    const [cur, pin] = await Promise.all(jobs);
+    if (seq !== requestSeq) return;                 // a newer request superseded this one
+    document.getElementById("scenarioLabel").innerHTML = `<strong>Scenario:</strong> ${scenLabel(state.offer, state.land, state.storm)}`;
+    updateCards(cur);
+    renderCompare(cur, state.pinned ? pin : null);
+    status(null);
+  } catch (e) { status(e.message); }
+}
+
+// ---------------------------------------------------------------------------
+// Parity test (static mode): ?mode=static&parity=1 compares browser scores with
+// the live API's scores exported to data/parity_expected.json
+// ---------------------------------------------------------------------------
+async function parityTest() {
+  const cases = await getJSON("data/parity_expected.json");
+  let n = 0, maxDiff = 0, prefMismatch = 0;
+  for (const c of cases) {
+    const r = KissenaScoring.evaluate(MODEL, META, c.offer_id, c.land_id, c.storm_id, c.weights || undefined);
+    for (const s of r.stakeholders) {
+      n++; maxDiff = Math.max(maxDiff, Math.abs(s.score - c.scores[s.profile_id]));
+      if (JSON.stringify(s.preferred.map(p => [p.offer_id, p.land_id])) !== JSON.stringify(c.preferred[s.profile_id])) prefMismatch++;
+    }
+  }
+  const pass = maxDiff <= 0.0001 && prefMismatch === 0;
+  const msg = `Parity test: ${cases.length} cases × 6 stakeholders = ${n} scores; largest difference ${maxDiff.toFixed(4)}; preferred-scenario mismatches ${prefMismatch}: ${pass ? "PASS" : "FAIL"}`;
+  console.log(msg); status(msg, pass ? "success" : "danger");
+}
+
+(async function init() {
+  try {
+    META = await api.scenarios();
+    META.metricById = Object.fromEntries(META.metrics.map(m => [m.metric_id, m]));
+    buildControls();
+    buildCards();
+    await loadContext(state.storm);
+    await refresh({ map: true });
+    if (MODE === "static" && params.has("parity")) await parityTest();
+  } catch (e) { status(`Could not load the SDSS data: ${e.message}`); }
+})();
+</script>
+</body>
+</html>

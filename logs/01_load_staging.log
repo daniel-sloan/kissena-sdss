@@ -1,0 +1,14 @@
+NOTICE:  schema "staging" already exists, skipping
+== parcels
+== DEP flood maps (citywide; exploded to parts, trimmed in SQL)
+== parks, basin
+== soils, ACS
+Warning 1: cannot determine layer SRS for soil_polys.
+ERROR 1: Can't transform coordinates, source layer has no
+coordinate system.  Use -s_srs to set one.
+ERROR 1: Terminating translation prematurely after failed
+translation of layer soil_polys (use -skipfailures to skip errors)
+NOTICE:  schema "staging" already exists, skipping
+== soils, ACS
+Warning 1: Field 'NAME' already exists. Renaming it as 'name2'
+== DOF, 311

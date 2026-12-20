@@ -1,0 +1,9 @@
+# Raw downloads and intermediate rasters/tables: several GB, recreated by the pipeline (see README)
+raw/
+proc/
+# Python caches
+__pycache__/
+*.pyc
+# Never commit credentials (the reader password lives in ~/.pgpass, outside the repo)
+.pgpass
+*.env

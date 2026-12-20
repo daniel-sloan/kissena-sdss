@@ -1,0 +1,267 @@
+SET
+DO
+BEGIN
+psql:sql/07_scenario_metrics.sql:31: NOTICE:  constraint "chk_risk_not_raised" of relation "parcel_scenario" does not exist, skipping
+ALTER TABLE
+psql:sql/07_scenario_metrics.sql:32: NOTICE:  column "gross_lower" of relation "scenario_metrics" already exists, skipping
+ALTER TABLE
+psql:sql/07_scenario_metrics.sql:33: NOTICE:  column "gross_higher" of relation "scenario_metrics" already exists, skipping
+ALTER TABLE
+UPDATE 1
+UPDATE 1
+UPDATE 1
+ALTER TABLE
+UPDATE 14
+CREATE VIEW
+UPDATE 1
+DELETE 1586640
+SELECT 2
+INSERT 0 1586640
+DELETE 560
+INSERT 0 360
+SELECT 39666
+CREATE INDEX
+ANALYZE
+INSERT 0 40
+INSERT 0 160
+DO
+COMMIT
+ANALYZE
+ANALYZE
+== Metric values by scenario (offer o, land tier l; storm 1 = Moderate, 2 = Extreme)
+ st | o | l | cost_m | hh_reloc | gb_share | gb_sqft | vol_m3 | net_units | hh_deep | pay_k | sellers | rent_disp | units_rep | rent_near | rent_net | hh_net 
+----+---+---+--------+----------+----------+---------+--------+-----------+---------+-------+---------+-----------+-----------+-----------+----------+--------
+  1 | 1 | 1 |   73.6 |     86.0 |     1.00 |  181681 |   2027 |       -86 |   221.0 |  1169 |      63 |      31.1 |         0 |    2581.7 |      7.6 |   22.0
+  1 | 1 | 2 |   73.6 |     86.0 |     0.80 |  145096 |   1689 |       -65 |   221.0 |  1169 |      63 |      31.1 |        21 |    1950.0 |      7.7 |   20.0
+  1 | 1 | 3 |   73.6 |     86.0 |     0.53 |   96834 |   1464 |       -44 |   221.0 |  1169 |      63 |      31.1 |        42 |    1280.0 |      4.1 |   12.0
+  1 | 1 | 4 |   73.6 |     86.0 |     0.23 |   41715 |   1407 |       -22 |   221.0 |  1169 |      63 |      31.1 |        64 |     727.6 |      0.5 |    2.0
+  1 | 1 | 5 |   73.6 |     86.0 |     0.00 |       0 |      0 |         0 |   229.0 |  1169 |      63 |      31.1 |        86 |       0.0 |      0.0 |    0.0
+  1 | 2 | 1 |   92.5 |    103.0 |     1.00 |  218064 |   2118 |      -103 |   219.0 |  1217 |      76 |      36.2 |         0 |    2639.5 |      5.8 |   19.0
+  1 | 2 | 2 |   92.5 |    103.0 |     0.79 |  171214 |   1844 |       -78 |   219.0 |  1217 |      76 |      36.2 |        25 |    2202.5 |      4.4 |   15.0
+  1 | 2 | 3 |   92.5 |    103.0 |     0.51 |  112212 |   1541 |       -52 |   219.0 |  1217 |      76 |      36.2 |        51 |    1353.2 |      3.3 |    9.0
+  1 | 2 | 4 |   92.5 |    103.0 |     0.22 |   48657 |   1528 |       -26 |   219.0 |  1217 |      76 |      36.2 |        77 |     771.6 |      0.1 |    1.0
+  1 | 2 | 5 |   92.5 |    103.0 |     0.00 |       0 |      0 |         0 |   229.0 |  1217 |      76 |      36.2 |       103 |       0.0 |      0.0 |    0.0
+  1 | 3 | 1 |  107.6 |    115.0 |     1.00 |  243045 |   2064 |      -115 |   217.0 |  1281 |      84 |      42.0 |         0 |    2642.2 |      5.8 |   19.0
+  1 | 3 | 2 |  107.6 |    115.0 |     0.77 |  187289 |   1989 |       -87 |   217.0 |  1281 |      84 |      42.0 |        28 |    2015.9 |      4.4 |   15.0
+  1 | 3 | 3 |  107.6 |    115.0 |     0.49 |  118486 |   1472 |       -58 |   217.0 |  1281 |      84 |      42.0 |        57 |    1342.6 |      3.3 |    9.0
+  1 | 3 | 4 |  107.6 |    115.0 |     0.20 |   48696 |   1369 |       -29 |   217.0 |  1281 |      84 |      42.0 |        86 |     726.7 |     -0.2 |   -1.0
+  1 | 3 | 5 |  107.6 |    115.0 |     0.00 |       0 |      0 |         0 |   229.0 |  1281 |      84 |      42.0 |       115 |       0.0 |      0.0 |    0.0
+  1 | 4 | 1 |  127.5 |    130.0 |     1.00 |  272121 |   1973 |      -130 |   218.0 |  1342 |      95 |      47.1 |         0 |    2647.0 |      3.1 |   14.0
+  1 | 4 | 2 |  127.5 |    130.0 |     0.78 |  211558 |   1911 |       -98 |   218.0 |  1342 |      95 |      47.1 |        32 |    1788.2 |      1.5 |    9.0
+  1 | 4 | 3 |  127.5 |    130.0 |     0.48 |  130789 |   1339 |       -65 |   218.0 |  1342 |      95 |      47.1 |        65 |    1428.4 |      2.2 |    7.0
+  1 | 4 | 4 |  127.5 |    130.0 |     0.20 |   55295 |   1160 |       -33 |   218.0 |  1342 |      95 |      47.1 |        97 |     723.7 |     -1.5 |   -4.0
+  1 | 4 | 5 |  127.5 |    130.0 |     0.00 |       0 |      0 |         0 |   229.0 |  1342 |      95 |      47.1 |       130 |       0.0 |      0.0 |    0.0
+  2 | 1 | 1 |   73.6 |     86.0 |     1.00 |  181681 |   2109 |       -86 |  8850.0 |  1169 |      63 |      31.1 |         0 |    2581.7 |      8.1 |   18.0
+  2 | 1 | 2 |   73.6 |     86.0 |     0.80 |  145096 |   1697 |       -65 |  8875.0 |  1169 |      63 |      31.1 |        21 |    1950.0 |      8.2 |   19.0
+  2 | 1 | 3 |   73.6 |     86.0 |     0.53 |   96834 |   1890 |       -44 |  8906.0 |  1169 |      63 |      31.1 |        42 |    1280.0 |      7.3 |   20.0
+  2 | 1 | 4 |   73.6 |     86.0 |     0.23 |   41715 |   2136 |       -22 |  8940.0 |  1169 |      63 |      31.1 |        64 |     727.6 |      3.6 |    9.0
+  2 | 1 | 5 |   73.6 |     86.0 |     0.00 |       0 |      0 |         0 |  8969.0 |  1169 |      63 |      31.1 |        86 |       0.0 |      0.0 |    0.0
+  2 | 2 | 1 |   92.5 |    103.0 |     1.00 |  218064 |   2367 |      -103 |  8831.0 |  1217 |      76 |      36.2 |         0 |    2639.5 |      9.7 |   22.0
+  2 | 2 | 2 |   92.5 |    103.0 |     0.79 |  171214 |   1865 |       -78 |  8859.0 |  1217 |      76 |      36.2 |        25 |    2202.5 |      9.1 |   19.0
+  2 | 2 | 3 |   92.5 |    103.0 |     0.51 |  112212 |   2042 |       -52 |  8899.0 |  1217 |      76 |      36.2 |        51 |    1353.2 |      8.0 |   19.0
+  2 | 2 | 4 |   92.5 |    103.0 |     0.22 |   48657 |   2318 |       -26 |  8939.0 |  1217 |      76 |      36.2 |        77 |     771.6 |      1.7 |    4.0
+  2 | 2 | 5 |   92.5 |    103.0 |     0.00 |       0 |      0 |         0 |  8969.0 |  1217 |      76 |      36.2 |       103 |       0.0 |      0.0 |    0.0
+  2 | 3 | 1 |  107.6 |    115.0 |     1.00 |  243045 |   2393 |      -115 |  8818.0 |  1281 |      84 |      42.0 |         0 |    2642.2 |      9.7 |   22.0
+  2 | 3 | 2 |  107.6 |    115.0 |     0.77 |  187289 |   2058 |       -87 |  8849.0 |  1281 |      84 |      42.0 |        28 |    2015.9 |     10.5 |   21.0
+  2 | 3 | 3 |  107.6 |    115.0 |     0.49 |  118486 |   2058 |       -58 |  8892.0 |  1281 |      84 |      42.0 |        57 |    1342.6 |      8.0 |   19.0
+  2 | 3 | 4 |  107.6 |    115.0 |     0.20 |   48696 |   1882 |       -29 |  8936.0 |  1281 |      84 |      42.0 |        86 |     726.7 |      3.6 |    9.0
+  2 | 3 | 5 |  107.6 |    115.0 |     0.00 |       0 |      0 |         0 |  8969.0 |  1281 |      84 |      42.0 |       115 |       0.0 |      0.0 |    0.0
+  2 | 4 | 1 |  127.5 |    130.0 |     1.00 |  272121 |   2109 |      -130 |  8792.0 |  1342 |      95 |      47.1 |         0 |    2647.0 |      8.8 |   25.0
+  2 | 4 | 2 |  127.5 |    130.0 |     0.78 |  211558 |   1933 |       -98 |  8829.0 |  1342 |      95 |      47.1 |        32 |    1788.2 |      9.7 |   26.0
+  2 | 4 | 3 |  127.5 |    130.0 |     0.48 |  130789 |   1608 |       -65 |  8879.0 |  1342 |      95 |      47.1 |        65 |    1428.4 |      8.1 |   21.0
+  2 | 4 | 4 |  127.5 |    130.0 |     0.20 |   55295 |   1628 |       -33 |  8930.0 |  1342 |      95 |      47.1 |        97 |     723.7 |      1.8 |    3.0
+  2 | 4 | 5 |  127.5 |    130.0 |     0.00 |       0 |      0 |         0 |  8969.0 |  1342 |      95 |      47.1 |       130 |       0.0 |      0.0 |    0.0
+(40 rows)
+
+== Flood metrics: net and gross (lower / higher risk; m³ reduced / added)
+ st | o | l |       metric_id       |  net   |  lower  | higher  
+----+---+---+-----------------------+--------+---------+---------
+  1 | 1 | 1 | flood_depth_reduction | 2026.9 |  8390.7 |  6363.8
+  1 | 1 | 2 | flood_depth_reduction | 1689.3 |  8125.3 |  6436.0
+  1 | 1 | 3 | flood_depth_reduction | 1463.7 |  7573.7 |  6110.0
+  1 | 1 | 4 | flood_depth_reduction | 1407.5 |  7171.8 |  5764.4
+  1 | 1 | 5 | flood_depth_reduction |    0.0 |     0.0 |     0.0
+  1 | 2 | 1 | flood_depth_reduction | 2118.4 |  8548.9 |  6430.5
+  1 | 2 | 2 | flood_depth_reduction | 1843.8 |  8261.5 |  6417.7
+  1 | 2 | 3 | flood_depth_reduction | 1541.4 |  7622.2 |  6080.8
+  1 | 2 | 4 | flood_depth_reduction | 1528.3 |  7266.3 |  5738.0
+  1 | 2 | 5 | flood_depth_reduction |    0.0 |     0.0 |     0.0
+  1 | 3 | 1 | flood_depth_reduction | 2064.1 |  8492.9 |  6428.8
+  1 | 3 | 2 | flood_depth_reduction | 1988.6 |  8384.6 |  6396.0
+  1 | 3 | 3 | flood_depth_reduction | 1471.6 |  7541.9 |  6070.3
+  1 | 3 | 4 | flood_depth_reduction | 1369.2 |  7265.4 |  5896.2
+  1 | 3 | 5 | flood_depth_reduction |    0.0 |     0.0 |     0.0
+  1 | 4 | 1 | flood_depth_reduction | 1973.1 |  8845.2 |  6872.0
+  1 | 4 | 2 | flood_depth_reduction | 1910.5 |  8611.2 |  6700.7
+  1 | 4 | 3 | flood_depth_reduction | 1339.3 |  7684.6 |  6345.3
+  1 | 4 | 4 | flood_depth_reduction | 1159.6 |  7269.3 |  6109.7
+  1 | 4 | 5 | flood_depth_reduction |    0.0 |     0.0 |     0.0
+  2 | 1 | 1 | flood_depth_reduction | 2108.7 | 11832.6 |  9723.9
+  2 | 1 | 2 | flood_depth_reduction | 1696.8 | 11488.6 |  9791.8
+  2 | 1 | 3 | flood_depth_reduction | 1890.3 | 10585.6 |  8695.3
+  2 | 1 | 4 | flood_depth_reduction | 2136.1 | 10251.5 |  8115.4
+  2 | 1 | 5 | flood_depth_reduction |    0.0 |     0.0 |     0.0
+  2 | 2 | 1 | flood_depth_reduction | 2367.3 | 12100.4 |  9733.1
+  2 | 2 | 2 | flood_depth_reduction | 1864.8 | 11636.0 |  9771.2
+  2 | 2 | 3 | flood_depth_reduction | 2042.2 | 10687.7 |  8645.4
+  2 | 2 | 4 | flood_depth_reduction | 2318.3 | 10276.0 |  7957.8
+  2 | 2 | 5 | flood_depth_reduction |    0.0 |     0.0 |     0.0
+  2 | 3 | 1 | flood_depth_reduction | 2393.3 | 12148.5 |  9755.2
+  2 | 3 | 2 | flood_depth_reduction | 2058.1 | 11766.0 |  9708.0
+  2 | 3 | 3 | flood_depth_reduction | 2058.0 | 10800.6 |  8742.6
+  2 | 3 | 4 | flood_depth_reduction | 1882.2 | 10179.3 |  8297.1
+  2 | 3 | 5 | flood_depth_reduction |    0.0 |     0.0 |     0.0
+  2 | 4 | 1 | flood_depth_reduction | 2109.3 | 12329.9 | 10220.6
+  2 | 4 | 2 | flood_depth_reduction | 1932.8 | 12128.0 | 10195.2
+  2 | 4 | 3 | flood_depth_reduction | 1607.9 | 10958.0 |  9350.1
+  2 | 4 | 4 | flood_depth_reduction | 1628.0 | 10231.1 |  8603.0
+  2 | 4 | 5 | flood_depth_reduction |    0.0 |     0.0 |     0.0
+  1 | 1 | 1 | hh_reduced_risk       |   22.0 |    28.0 |     6.0
+  1 | 1 | 2 | hh_reduced_risk       |   20.0 |    25.0 |     5.0
+  1 | 1 | 3 | hh_reduced_risk       |   12.0 |    13.0 |     1.0
+  1 | 1 | 4 | hh_reduced_risk       |    2.0 |     3.0 |     1.0
+  1 | 1 | 5 | hh_reduced_risk       |    0.0 |     0.0 |     0.0
+  1 | 2 | 1 | hh_reduced_risk       |   19.0 |    26.0 |     7.0
+  1 | 2 | 2 | hh_reduced_risk       |   15.0 |    21.0 |     6.0
+  1 | 2 | 3 | hh_reduced_risk       |    9.0 |    11.0 |     2.0
+  1 | 2 | 4 | hh_reduced_risk       |    1.0 |     2.0 |     1.0
+  1 | 2 | 5 | hh_reduced_risk       |    0.0 |     0.0 |     0.0
+  1 | 3 | 1 | hh_reduced_risk       |   19.0 |    26.0 |     7.0
+  1 | 3 | 2 | hh_reduced_risk       |   15.0 |    21.0 |     6.0
+  1 | 3 | 3 | hh_reduced_risk       |    9.0 |    11.0 |     2.0
+  1 | 3 | 4 | hh_reduced_risk       |   -1.0 |     1.0 |     2.0
+  1 | 3 | 5 | hh_reduced_risk       |    0.0 |     0.0 |     0.0
+  1 | 4 | 1 | hh_reduced_risk       |   14.0 |    28.0 |    14.0
+  1 | 4 | 2 | hh_reduced_risk       |    9.0 |    23.0 |    14.0
+  1 | 4 | 3 | hh_reduced_risk       |    7.0 |    13.0 |     6.0
+  1 | 4 | 4 | hh_reduced_risk       |   -4.0 |     1.0 |     5.0
+  1 | 4 | 5 | hh_reduced_risk       |    0.0 |     0.0 |     0.0
+  2 | 1 | 1 | hh_reduced_risk       |   18.0 |    38.0 |    20.0
+  2 | 1 | 2 | hh_reduced_risk       |   19.0 |    36.0 |    17.0
+  2 | 1 | 3 | hh_reduced_risk       |   20.0 |    23.0 |     3.0
+  2 | 1 | 4 | hh_reduced_risk       |    9.0 |    10.0 |     1.0
+  2 | 1 | 5 | hh_reduced_risk       |    0.0 |     0.0 |     0.0
+  2 | 2 | 1 | hh_reduced_risk       |   22.0 |    42.0 |    20.0
+  2 | 2 | 2 | hh_reduced_risk       |   19.0 |    37.0 |    18.0
+  2 | 2 | 3 | hh_reduced_risk       |   19.0 |    23.0 |     4.0
+  2 | 2 | 4 | hh_reduced_risk       |    4.0 |     6.0 |     2.0
+  2 | 2 | 5 | hh_reduced_risk       |    0.0 |     0.0 |     0.0
+  2 | 3 | 1 | hh_reduced_risk       |   22.0 |    43.0 |    21.0
+  2 | 3 | 2 | hh_reduced_risk       |   21.0 |    40.0 |    19.0
+  2 | 3 | 3 | hh_reduced_risk       |   19.0 |    24.0 |     5.0
+  2 | 3 | 4 | hh_reduced_risk       |    9.0 |    11.0 |     2.0
+  2 | 3 | 5 | hh_reduced_risk       |    0.0 |     0.0 |     0.0
+  2 | 4 | 1 | hh_reduced_risk       |   25.0 |    56.0 |    31.0
+  2 | 4 | 2 | hh_reduced_risk       |   26.0 |    50.0 |    24.0
+  2 | 4 | 3 | hh_reduced_risk       |   21.0 |    32.0 |    11.0
+  2 | 4 | 4 | hh_reduced_risk       |    3.0 |    11.0 |     8.0
+  2 | 4 | 5 | hh_reduced_risk       |    0.0 |     0.0 |     0.0
+  1 | 1 | 1 | renters_reduced_risk  |    7.6 |     8.9 |     1.3
+  1 | 1 | 2 | renters_reduced_risk  |    7.7 |     8.4 |     0.7
+  1 | 1 | 3 | renters_reduced_risk  |    4.1 |     4.1 |     0.1
+  1 | 1 | 4 | renters_reduced_risk  |    0.5 |     0.7 |     0.1
+  1 | 1 | 5 | renters_reduced_risk  |    0.0 |     0.0 |     0.0
+  1 | 2 | 1 | renters_reduced_risk  |    5.8 |     7.5 |     1.6
+  1 | 2 | 2 | renters_reduced_risk  |    4.4 |     5.5 |     1.1
+  1 | 2 | 3 | renters_reduced_risk  |    3.3 |     3.8 |     0.4
+  1 | 2 | 4 | renters_reduced_risk  |    0.1 |     0.5 |     0.4
+  1 | 2 | 5 | renters_reduced_risk  |    0.0 |     0.0 |     0.0
+  1 | 3 | 1 | renters_reduced_risk  |    5.8 |     7.5 |     1.6
+  1 | 3 | 2 | renters_reduced_risk  |    4.4 |     5.5 |     1.1
+  1 | 3 | 3 | renters_reduced_risk  |    3.3 |     3.8 |     0.4
+  1 | 3 | 4 | renters_reduced_risk  |   -0.2 |     0.3 |     0.5
+  1 | 3 | 5 | renters_reduced_risk  |    0.0 |     0.0 |     0.0
+  1 | 4 | 1 | renters_reduced_risk  |    3.1 |     7.8 |     4.7
+  1 | 4 | 2 | renters_reduced_risk  |    1.5 |     5.9 |     4.4
+  1 | 4 | 3 | renters_reduced_risk  |    2.2 |     4.1 |     1.9
+  1 | 4 | 4 | renters_reduced_risk  |   -1.5 |     0.3 |     1.8
+  1 | 4 | 5 | renters_reduced_risk  |    0.0 |     0.0 |     0.0
+  2 | 1 | 1 | renters_reduced_risk  |    8.1 |    12.5 |     4.4
+  2 | 1 | 2 | renters_reduced_risk  |    8.2 |    11.2 |     3.0
+  2 | 1 | 3 | renters_reduced_risk  |    7.3 |     7.5 |     0.3
+  2 | 1 | 4 | renters_reduced_risk  |    3.6 |     3.7 |     0.1
+  2 | 1 | 5 | renters_reduced_risk  |    0.0 |     0.0 |     0.0
+  2 | 2 | 1 | renters_reduced_risk  |    9.7 |    14.3 |     4.6
+  2 | 2 | 2 | renters_reduced_risk  |    9.1 |    12.4 |     3.2
+  2 | 2 | 3 | renters_reduced_risk  |    8.0 |     8.6 |     0.6
+  2 | 2 | 4 | renters_reduced_risk  |    1.7 |     2.2 |     0.5
+  2 | 2 | 5 | renters_reduced_risk  |    0.0 |     0.0 |     0.0
+  2 | 3 | 1 | renters_reduced_risk  |    9.7 |    14.3 |     4.7
+  2 | 3 | 2 | renters_reduced_risk  |   10.5 |    13.8 |     3.3
+  2 | 3 | 3 | renters_reduced_risk  |    8.0 |     8.7 |     0.7
+  2 | 3 | 4 | renters_reduced_risk  |    3.6 |     4.1 |     0.5
+  2 | 3 | 5 | renters_reduced_risk  |    0.0 |     0.0 |     0.0
+  2 | 4 | 1 | renters_reduced_risk  |    8.8 |    19.0 |    10.1
+  2 | 4 | 2 | renters_reduced_risk  |    9.7 |    16.6 |     6.9
+  2 | 4 | 3 | renters_reduced_risk  |    8.1 |    11.4 |     3.3
+  2 | 4 | 4 | renters_reduced_risk  |    1.8 |     5.0 |     3.1
+  2 | 4 | 5 | renters_reduced_risk  |    0.0 |     0.0 |     0.0
+(120 rows)
+
+== Check: 100% replacement scenarios equal the baseline on flood metrics (expect 0 rows)
+ scenario_id | metric_id | raw_value | gross_lower | gross_higher 
+-------------+-----------+-----------+-------------+--------------
+(0 rows)
+
+== Check: 100% replacement scenarios have no green/blue land (expect 0 rows)
+ scenario_id | metric_id | raw_value 
+-------------+-----------+-----------
+(0 rows)
+
+== Scaling ranges within each storm (hh_remaining_deep: 0 to baseline; others: min-max)
+ st |       metric_id       |     min     |     max      
+----+-----------------------+-------------+--------------
+  1 | acq_cost              | 73649800.00 | 127471520.00
+  2 | acq_cost              | 73649800.00 | 127471520.00
+  1 | avg_payment           |  1169044.44 |   1341805.47
+  2 | avg_payment           |  1169044.44 |   1341805.47
+  1 | flood_depth_reduction |        0.00 |      2118.40
+  2 | flood_depth_reduction |        0.00 |      2393.25
+  1 | green_blue_area       |        0.00 |    272121.46
+  2 | green_blue_area       |        0.00 |    272121.46
+  1 | green_blue_share      |        0.00 |         1.00
+  2 | green_blue_share      |        0.00 |         1.00
+  1 | hh_reduced_risk       |       -4.00 |        22.00
+  2 | hh_reduced_risk       |        0.00 |        26.00
+  1 | hh_relocated          |       86.00 |       130.00
+  2 | hh_relocated          |       86.00 |       130.00
+  1 | hh_remaining_deep     |        0.00 |       229.00
+  2 | hh_remaining_deep     |        0.00 |      8969.00
+  1 | net_units             |     -130.00 |         0.00
+  2 | net_units             |     -130.00 |         0.00
+  1 | owner_hh_selling      |       63.00 |        95.00
+  2 | owner_hh_selling      |       63.00 |        95.00
+  1 | renter_hh_displaced   |       31.14 |        47.07
+  2 | renter_hh_displaced   |       31.14 |        47.07
+  1 | renters_near_green    |        0.00 |      2647.01
+  2 | renters_near_green    |        0.00 |      2647.01
+  1 | renters_reduced_risk  |       -1.52 |         7.65
+  2 | renters_reduced_risk  |        0.00 |        10.48
+  1 | units_replaced        |        0.00 |       130.00
+  2 | units_replaced        |        0.00 |       130.00
+(28 rows)
+
+== Preferred scenarios under default weights (ties listed)
+ st |     profile_name     |             preferred             
+----+----------------------+-----------------------------------
+  1 | DEP                  | o4/l1
+  1 | High-risk homeowners | o4/l1, o4/l2, o4/l3, o4/l4, o4/l5
+  1 | HPD                  | o1/l5, o2/l5, o3/l5, o4/l5
+  1 | MOCEJ                | o4/l1
+  1 | Remaining residents  | o1/l1
+  1 | Renters              | o1/l5
+  2 | DEP                  | o3/l1
+  2 | High-risk homeowners | o4/l1, o4/l2, o4/l3, o4/l4, o4/l5
+  2 | HPD                  | o1/l5, o2/l5, o3/l5, o4/l5
+  2 | MOCEJ                | o4/l1
+  2 | Remaining residents  | o4/l1
+  2 | Renters              | o1/l5
+(12 rows)
+
+== Conflict check: stakeholders sharing a preferred scenario, by storm
+ st | stakeholders | distinct_preferred | shared_scenarios 
+----+--------------+--------------------+------------------
+  1 |            6 |                  9 |                3
+  2 |            6 |                  9 |                3
+(2 rows)
+
